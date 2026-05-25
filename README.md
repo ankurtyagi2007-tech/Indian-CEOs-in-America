@@ -81,7 +81,7 @@ Dataset released as CC0. Code and analysis MIT licensed. Use freely with attribu
 
 If you use this dataset in your own work:
 
-> Tyagi, Ankur. "India-born CEO Trade: Dataset and Backtest." 2026. github.com/[username]/india-ceo-trade
+> Tyagi, Ankur. "India-born CEO Trade: Dataset and Backtest." 2026. github.com/ankurtyagi2007-tech/Indian-CEOs-in-America
 
 ## Related
 
