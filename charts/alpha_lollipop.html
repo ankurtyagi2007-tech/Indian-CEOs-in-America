@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Alpha by Cohort - XIRR points above benchmark</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; max-width: 1100px; margin: 30px auto; padding: 20px; background: #fff; color: #222; }
+  h1 { font-size: 24px; margin-bottom: 6px; font-weight: 700; }
+  .subtitle { color: #555; margin-bottom: 8px; font-size: 14px; line-height: 1.6; }
+  .caveat { background: #fff7e6; border-left: 3px solid #ff9933; padding: 10px 14px; margin: 16px 0; font-size: 13px; line-height: 1.6; color: #444; }
+  .chart-container { position: relative; height: 540px; margin-top: 16px; }
+  .footer { font-size: 12px; color: #888; margin-top: 24px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<h1>Alpha by cohort: XIRR points above benchmark</h1>
+<div class="subtitle">Each cohort shows two bars: alpha vs SPY (gray) and alpha vs QQQ (orange). 2011-anchored, May 16, 2026 endpoint.</div>
+
+<div class="caveat">
+  <strong>How to read this.</strong> Every cohort except Deedy's twelve is rule-based, with the market cap filter applied to the company's value <strong>at the date the India-born CEO took office</strong>, not in hindsight. Deedy's twelve names cannot be reproduced by any ex-ante rule: it is a 2026 curated list assembled with full knowledge of which CEOs ended up mattering. Against SPY (gray), every cohort shows real alpha. Against QQQ (orange), the rule-based cuts produce alpha of just 0.53 to 2.59 points, which is essentially noise. This is not a CEO-origin story. It is a sector-tilt story.
+</div>
+
+<div class="chart-container">
+  <canvas id="chart"></canvas>
+</div>
+
+<div class="footer">
+  Methodology: $1,000 deployed in each India-born CEO appointment's stock at the moment they took office (or Jan 3, 2011 if already in seat), held until they left (or May 16, 2026 if still active). Same $1,000 deployed in parallel in SPY and QQQ on each appointment date. XIRR computed via scipy.optimize.brentq on the combined cash flow stream. Alpha is the difference in annualized XIRR between the stock-side cohort and each benchmark.
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+
+const ctx = document.getElementById('chart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ["Cap >= $30B at start (19)", "Cap >= $10B at start (28)", "Cap >= $5B at start (41)", "Cap >= $2B at start (56)", "Cap >= $1B at start (64)", "Full universe (74)", "Deedy's 12 (curated)"],
+    datasets: [
+      {
+        label: 'Alpha vs SPY (broad benchmark)',
+        data: [6.55, 7.61, 7.09, 7.13, 5.53, 8.15, 14.05],
+        backgroundColor: '#888',
+        barThickness: 14,
+        borderRadius: 4,
+        datalabels: {
+          align: 'right',
+          anchor: 'end',
+          color: '#444',
+          font: { weight: '600', size: 11 },
+          formatter: v => '+' + v.toFixed(2) + ' pts'
+        }
+      },
+      {
+        label: 'Alpha vs QQQ (sector benchmark)',
+        data: [1.77, 2.59, 2.13, 2.12, 0.53, 3.15, 8.74],
+        backgroundColor: '#ff7f0e',
+        barThickness: 14,
+        borderRadius: 4,
+        datalabels: {
+          align: 'right',
+          anchor: 'end',
+          color: '#cc6600',
+          font: { weight: '600', size: 11 },
+          formatter: v => '+' + v.toFixed(2) + ' pts'
+        }
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    layout: { padding: { right: 60 } },
+    plugins: {
+      legend: { position: 'top' },
+      tooltip: {
+        callbacks: { label: ctx => ctx.dataset.label + ': +' + ctx.parsed.x.toFixed(2) + ' pts' }
+      },
+      title: {
+        display: true,
+        text: 'Alpha (XIRR points above benchmark)',
+        font: { size: 16, weight: 'bold' }
+      }
+    },
+    scales: {
+      x: {
+        title: { display: true, text: 'XIRR points above benchmark' },
+        ticks: { callback: v => '+' + v.toFixed(0) + ' pts' },
+        min: 0,
+        max: 17
+      },
+      y: { grid: { display: false } }
+    }
+  }
+});
+</script>
+
+</body>
+</html>
